@@ -1,8 +1,13 @@
 "use client";
+// FILE: app/(kambaz)/courses/[cid]/assignments/AssignmentEditor.tsx
+// PURPOSE: Create or edit one assignment. The URL .../assignments/new creates; any other id edits.
+// DATA FLOW: Editor -> courses/client.ts -> POST /api/courses/:cid/assignments or
+//            PUT /api/assignments/:aid -> Assignments DAO -> MongoDB
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAssignmentsStore } from "../../../store/assignmentsStore";
+import { useAssignmentsStore, type Assignment } from "../../../store/assignmentsStore";
+import * as client from "../../client";
 export default function AssignmentEditor({
   cid,
   aid,
@@ -11,30 +16,50 @@ export default function AssignmentEditor({
   aid: string;
 }) {
   const router = useRouter();
-  const { assignments, addAssignment, updateAssignment } =
-    useAssignmentsStore();
-  const existing = assignments.find((a) => a._id === aid);
-  const [assignment, setAssignment] = useState(
-    existing ?? {
-      _id: aid,
-      title: "New Assignment",
-      course: cid,
-      description: "New Assignment Description",
-      points: 100,
-      available: "2024-05-06",
-      due: "2024-05-13",
-    },
-  );
-  const save = () => {
-    if (existing) {
-      updateAssignment(assignment);
-    } else {
+  const { addAssignment, updateAssignment } = useAssignmentsStore();
+  const isNew = aid === "new";
+  // Starting values for a brand-new assignment (dates are "YYYY-MM-DD" for the date inputs).
+  // DEMO NOTE: change the default points or dates for new assignments here.
+  // For an existing assignment we start with null and show "Loading..." until the server
+  // answers, so Save can never send these placeholder values over the real assignment.
+  const [assignment, setAssignment] = useState<Assignment | null>(isNew ? {
+    _id: aid,
+    title: "New Assignment",
+    course: cid,
+    description: "New Assignment Description",
+    points: 100,
+    availableDate: "2026-12-01",
+    dueDate: "2026-12-08",
+    untilDate: "2026-12-15",
+  } : null);
+  const [error, setError] = useState("");
+  // Editing an existing one: load it from the server (works after a page refresh too).
+  useEffect(() => {
+    if (isNew) return;
+    const fetchAssignment = async () => {
+      try {
+        setAssignment(await client.findAssignmentById(aid));
+      } catch {
+        setError(`Assignment ${aid} was not found.`);
+      }
+    };
+    fetchAssignment();
+  }, [aid, isNew]);
+
+  // New: POST, then append the server's copy. Existing: PUT, then store the updated copy.
+  const save = async () => {
+    if (!assignment) return;
+    if (isNew) {
       const { _id, ...rest } = assignment;
-      void _id;
-      addAssignment({ ...rest, course: cid });
+      void _id; // the server makes the real id
+      addAssignment(await client.createAssignmentForCourse(cid, rest));
+    } else {
+      updateAssignment(await client.updateAssignment(assignment));
     }
     router.push(`/courses/${cid}/assignments`);
   };
+  if (error) return <div id="wd-assignments-editor" className="text-red-600">{error}</div>;
+  if (!assignment) return <div id="wd-assignments-editor">Loading...</div>;
   return (
     <div id="wd-assignments-editor" className="max-w-3xl">
       <label htmlFor="wd-name" className="mb-1 block font-semibold">
@@ -42,7 +67,7 @@ export default function AssignmentEditor({
       </label>
       <input
         id="wd-name"
-        value={assignment.title}
+        value={assignment.title ?? ""}
         onChange={(e) => setAssignment({ ...assignment, title: e.target.value })}
         className="mb-1 w-full rounded border border-neutral-300 px-3 py-2"
       />
@@ -55,7 +80,7 @@ export default function AssignmentEditor({
       <textarea
         id="wd-description"
         rows={5}
-        value={assignment.description}
+        value={assignment.description ?? ""}
         onChange={(e) =>
           setAssignment({ ...assignment, description: e.target.value })
         }
@@ -69,7 +94,7 @@ export default function AssignmentEditor({
           <input
             id="wd-points"
             type="number"
-            value={assignment.points}
+            value={assignment.points ?? 0}
             onChange={(e) =>
               setAssignment({ ...assignment, points: Number(e.target.value) })
             }
@@ -165,8 +190,8 @@ export default function AssignmentEditor({
         <input
           id="wd-due-date"
           type="date"
-          value={assignment.due}
-          onChange={(e) => setAssignment({ ...assignment, due: e.target.value })}
+          value={assignment.dueDate ?? ""}
+          onChange={(e) => setAssignment({ ...assignment, dueDate: e.target.value })}
           className="mb-3 w-full rounded border border-neutral-300 px-3 py-2"
         />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -180,9 +205,9 @@ export default function AssignmentEditor({
             <input
               id="wd-available-from"
               type="date"
-              value={assignment.available}
+              value={assignment.availableDate ?? ""}
               onChange={(e) =>
-                setAssignment({ ...assignment, available: e.target.value })
+                setAssignment({ ...assignment, availableDate: e.target.value })
               }
               className="w-full rounded border border-neutral-300 px-3 py-2"
             />
@@ -197,9 +222,9 @@ export default function AssignmentEditor({
             <input
               id="wd-available-until"
               type="date"
-              value={assignment.due}
+              value={assignment.untilDate ?? ""}
               onChange={(e) =>
-                setAssignment({ ...assignment, due: e.target.value })
+                setAssignment({ ...assignment, untilDate: e.target.value })
               }
               className="w-full rounded border border-neutral-300 px-3 py-2"
             />

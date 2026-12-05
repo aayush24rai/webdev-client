@@ -1,11 +1,16 @@
 "use client";
+// FILE: app/(kambaz)/account/signin/page.tsx
+// PURPOSE: Sign in screen. Sends the username/password to the server; on success the server
+//          stores the user in its session and we store it in AccountContext.
+// DATA FLOW: Signin -> account/client.ts signin() -> POST /api/users/signin -> Users DAO -> MongoDB
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import * as db from "../../database";
+import * as client from "../client";
 import { useAccount } from "../AccountContext";
 
 export default function Signin() {
+  // DEMO NOTE: these defaults pre-fill a seeded login; change them to sign in as someone else.
   const [credentials, setCredentials] = useState({
     username: "iron_man",
     password: "stark123",
@@ -13,18 +18,15 @@ export default function Signin() {
   const [error, setError] = useState("");
   const { setCurrentUser } = useAccount();
   const router = useRouter();
-  const signin = () => {
-    const user = db.users.find(
-      (u) =>
-        u.username === credentials.username &&
-        u.password === credentials.password,
-    );
-    if (!user) {
+  // Asks the server to check the credentials. A wrong password makes axios throw (401).
+  const signin = async () => {
+    try {
+      const user = await client.signin(credentials);
+      setCurrentUser(user);
+      router.push("/dashboard");
+    } catch {
       setError("Invalid username or password");
-      return;
     }
-    setCurrentUser(user);
-    router.push("/dashboard");
   };
   return (
     <div id="wd-signin-screen" className="max-w-sm">

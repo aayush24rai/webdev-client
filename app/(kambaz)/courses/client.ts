@@ -1,6 +1,10 @@
+// FILE: app/(kambaz)/courses/client.ts
+// PURPOSE: Every HTTP call about courses, enrollments, modules, and assignments.
+// WHO CALLS IT: dashboard, CourseCard, CourseShell, modules, assignments, and people screens.
+// DATA FLOW: React screen -> THIS FILE -> Express route -> DAO -> model -> MongoDB
+// Each function returns response.data, i.e. the JSON the server sent back.
 import axios from "axios";
 
-// Course, module, and assignment calls to the Express server.
 // Calls that depend on who is signed in use axiosWithCredentials so the session cookie is sent.
 const axiosWithCredentials = axios.create({ withCredentials: true });
 const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
@@ -14,10 +18,16 @@ export const fetchAllCourses = async () => {
   const { data } = await axios.get(COURSES_API);
   return data;
 };
+export const findCourseById = async (courseId: string) => {
+  const { data } = await axios.get(`${COURSES_API}/${courseId}`);
+  return data;
+};
+// Courses the signed-in user is enrolled in ("current" = the session user on the server).
 export const findMyCourses = async () => {
   const { data } = await axiosWithCredentials.get(`${USERS_API}/current/courses`);
   return data;
 };
+// Creates a course and (on the server) enrolls the signed-in creator in it.
 export const createCourse = async (course: unknown) => {
   const { data } = await axiosWithCredentials.post(`${USERS_API}/current/courses`, course);
   return data;
@@ -32,6 +42,11 @@ export const updateCourse = async (course: { _id: string }) => {
 };
 
 // ---------- enrollments ----------
+// People enrolled in one course (the course People page).
+export const findUsersForCourse = async (courseId: string) => {
+  const { data } = await axios.get(`${COURSES_API}/${courseId}/users`);
+  return data;
+};
 export const enrollIntoCourse = async (userId: string, courseId: string) => {
   const { data } = await axiosWithCredentials.post(`${USERS_API}/${userId}/courses/${courseId}`);
   return data;

@@ -1,3 +1,6 @@
+// FILE: app/(kambaz)/courses/[cid]/modules/Module.tsx
+// PURPOSE: One module row: its name (or a name input while editing), control buttons, lessons.
+// WHO USES IT: modules/page.tsx, which passes in the functions that talk to the server.
 import type { ReactNode } from "react";
 import ModuleControlButtons from "./ModuleControlButtons";
 import type { Module as ModuleType } from "../../../store/modulesStore";
@@ -6,12 +9,14 @@ export default function Module({
   deleteModule,
   editModule,
   updateModule,
+  saveModule,
   children,
 }: {
   module: ModuleType;
   deleteModule: (moduleId: string) => void;
   editModule: (moduleId: string) => void;
-  updateModule: (module: ModuleType) => void;
+  updateModule: (module: ModuleType) => void; // local only, while typing
+  saveModule: (module: ModuleType) => void; // sends the finished name to the server
   children?: ReactNode;
 }) {
   return (
@@ -25,9 +30,9 @@ export default function Module({
             className="w-1/2 rounded border border-neutral-300 bg-white px-2 py-1 text-base"
             value={module.name}
             onChange={(e) => updateModule({ ...module, name: e.target.value })}
-            onBlur={() => updateModule({ ...module, editing: false })}
+            onBlur={() => saveModule(module)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") updateModule({ ...module, editing: false });
+              if (e.key === "Enter") saveModule(module);
             }}
           />
         )}

@@ -1,9 +1,13 @@
 "use client";
-import { useState, type ReactNode } from "react";
+// FILE: app/(kambaz)/courses/[cid]/CourseShell.tsx
+// PURPOSE: Frame around every course screen: course title breadcrumb plus course navigation.
+// DATA FLOW: CourseShell -> courses/client.ts findCourseById -> GET /api/courses/:cid -> MongoDB
+import { useEffect, useState, type ReactNode } from "react";
 import { FaAlignJustify } from "react-icons/fa6";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { useCoursesStore } from "../../store/coursesStore";
+import type { Course } from "../../store/coursesStore";
+import * as client from "../client";
 export default function CourseShell({
   cid,
   children,
@@ -11,9 +15,18 @@ export default function CourseShell({
   cid: string;
   children: ReactNode;
 }) {
-  const course = useCoursesStore((state) =>
-    state.courses.find((c) => c._id === cid),
-  );
+  // Load this course from the server (so a direct link or page refresh still shows its name).
+  const [course, setCourse] = useState<Course | undefined>(undefined);
+  useEffect(() => {
+    const fetchCourse = async () => {
+      try {
+        setCourse(await client.findCourseById(cid));
+      } catch {
+        setCourse(undefined); // unknown course id: show the id only
+      }
+    };
+    fetchCourse();
+  }, [cid]);
   const [showNavigation, setShowNavigation] = useState(true);
   return (
     <div id="wd-courses">

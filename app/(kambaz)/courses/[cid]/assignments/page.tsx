@@ -1,18 +1,29 @@
 "use client";
+// FILE: app/(kambaz)/courses/[cid]/assignments/page.tsx
+// PURPOSE: Assignments list for one course, with delete and a button to create a new one.
+// DATA FLOW: this page -> courses/client.ts -> /api/courses/:cid/assignments, /api/assignments/:id
+//            -> Assignments DAO -> MongoDB "assignments", cached in the Zustand store.
+import { useEffect } from "react";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import { useParams, useRouter } from "next/navigation";
 import AssignmentItem from "./AssignmentItem";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
+import * as client from "../../client";
 export default function Assignments() {
   const { cid } = useParams<{ cid: string }>();
   const router = useRouter();
-  const { assignments: allAssignments, deleteAssignment } =
-    useAssignmentsStore();
-  const assignments = allAssignments.filter(
-    (assignment) => assignment.course === cid,
-  );
-  const removeAssignment = (aid: string) => {
+  const { assignments, setAssignments, deleteAssignment } = useAssignmentsStore();
+  // Load this course's assignments from the server.
+  useEffect(() => {
+    const fetchAssignments = async () => {
+      setAssignments(await client.findAssignmentsForCourse(cid));
+    };
+    fetchAssignments();
+  }, [cid, setAssignments]);
+  // Asks first, deletes on the server, then removes it from the cache.
+  const removeAssignment = async (aid: string) => {
     if (window.confirm("Are you sure you want to remove this assignment?")) {
+      await client.deleteAssignment(aid);
       deleteAssignment(aid);
     }
   };
@@ -62,7 +73,7 @@ export default function Assignments() {
             aid={assignment._id}
             title={assignment.title}
             onDelete={removeAssignment}
-            details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
+            details={`Multiple Modules | Not available until ${assignment.availableDate ?? "-"} | Due ${assignment.dueDate ?? "-"} | ${assignment.points ?? 0} pts`}
           />
         ))}
       </ul>

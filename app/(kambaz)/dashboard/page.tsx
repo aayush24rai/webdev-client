@@ -1,10 +1,16 @@
 "use client";
-import { useState } from "react";
+// FILE: app/(kambaz)/dashboard/page.tsx
+// PURPOSE: Dashboard: the course form (add/update), the list of course cards, and the
+//          Enrollments toggle that shows every course with Enroll/Unenroll buttons.
+// DATA FLOW: Dashboard -> courses/client.ts -> /api/courses, /api/users/current/courses
+//            -> Courses + Enrollments DAOs -> MongoDB, then reload() refreshes the screen.
+import { useCallback, useEffect, useState } from "react";
 import CourseCard from "./CourseCard";
 import { useCoursesStore, type Course } from "../store/coursesStore";
-import { useEnrollmentsStore } from "../store/enrollmentsStore";
 import { useAccount } from "../account/AccountContext";
+import * as client from "../courses/client";
 
+// Starting values for the New Course form. The server assigns the real _id.
 const emptyCourse: Course = {
   _id: "0",
   name: "New Course",
@@ -21,32 +27,65 @@ const emptyCourse: Course = {
 const inputClass = "w-full rounded border border-neutral-300 px-3 py-2";
 
 export default function Dashboard() {
-  const { courses, addCourse, updateCourse, deleteCourse } = useCoursesStore();
-  const { enrollments, enroll, unenroll } = useEnrollmentsStore();
+  const { courses, setCourses } = useCoursesStore();
   const { currentUser } = useAccount();
   const [course, setCourse] = useState<Course>(emptyCourse);
   const [showAll, setShowAll] = useState(false);
+  // _ids of the courses the signed-in user is enrolled in (from the server).
+  const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
 
-  const isEnrolled = (courseId: string) =>
-    !!currentUser &&
-    enrollments.some(
-      (e) => e.user === currentUser._id && e.course === courseId,
-    );
+  // Reloads everything from the server: all courses, then "my" courses if signed in.
+  // Every button below calls the server first and then reload(), so the screen always
+  // shows what MongoDB really holds.
+  const reload = useCallback(async () => {
+    setCourses(await client.fetchAllCourses());
+    if (currentUser) {
+      try {
+        const myCourses: Course[] = await client.findMyCourses();
+        setEnrolledIds(myCourses.map((c) => c._id));
+      } catch {
+        // 401: the server forgot our session (e.g. it restarted). Show no enrollments.
+        setEnrolledIds([]);
+      }
+    } else {
+      setEnrolledIds([]);
+    }
+  }, [currentUser, setCourses]);
+  // Run reload when the page opens and whenever the signed-in user changes.
+  useEffect(() => {
+    const load = async () => {
+      await reload();
+    };
+    load();
+  }, [reload]);
+
+  const isEnrolled = (courseId: string) => enrolledIds.includes(courseId);
   // Signed out: show every course. Signed in: show only enrolled courses
   // unless the Enrollments toggle is on.
+  // DEMO NOTE: to always show every course, replace this with `const visibleCourses = courses;`.
   const visibleCourses =
-    currentUser && !showAll
-      ? courses.filter((c) => isEnrolled(c._id))
-      : courses;
+    currentUser && !showAll ? courses.filter((c) => isEnrolled(c._id)) : courses;
 
-  const addNewCourse = () => {
-    const newCourse = { ...course, _id: Date.now().toString() };
-    addCourse(newCourse);
-    if (currentUser) enroll(currentUser._id, newCourse._id);
+  // Sends the form to the server. We drop the placeholder _id so the server makes a real one;
+  // the server also enrolls the signed-in creator.
+  const addNewCourse = async () => {
+    const { _id, ...newCourse } = course;
+    void _id;
+    await client.createCourse(newCourse);
+    await reload();
   };
-  const removeCourse = (courseId: string) => {
-    deleteCourse(courseId);
+  // Saves the course currently loaded in the form (picked with a card's Edit button).
+  const onUpdateCourse = async () => {
+    if (course._id === emptyCourse._id) return; // nothing picked with Edit yet
+    await client.updateCourse(course);
+    await reload();
   };
+  const removeCourse = async (courseId: string) => {
+    await client.deleteCourse(courseId);
+    await reload();
+  };
+  // <input type="date"> needs "YYYY-MM-DD"; MongoDB sends "YYYY-MM-DDT00:00:00.000Z".
+  const dateOnly = (date?: string) => (date ?? "").slice(0, 10);
 
   return (
     <div id="wd-dashboard">
@@ -69,7 +108,7 @@ export default function Dashboard() {
             <button
               type="button"
               id="wd-update-course-click"
-              onClick={() => updateCourse(course)}
+              onClick={onUpdateCourse}
               className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium text-neutral-900"
             >
               Update
@@ -97,7 +136,7 @@ export default function Dashboard() {
             id="wd-course-start-date"
             aria-label="Start date"
             type="date"
-            value={course.startDate}
+            value={dateOnly(course.startDate)}
             onChange={(e) =>
               setCourse({ ...course, startDate: e.target.value })
             }
@@ -107,7 +146,7 @@ export default function Dashboard() {
             id="wd-course-end-date"
             aria-label="End date"
             type="date"
-            value={course.endDate}
+            value={dateOnly(course.endDate)}
             onChange={(e) => setCourse({ ...course, endDate: e.target.value })}
             className={inputClass}
           />
@@ -150,17 +189,8 @@ export default function Dashboard() {
             course={c}
             onEdit={setCourse}
             onDelete={removeCourse}
-            enrollment={
-              currentUser && showAll
-                ? {
-                    enrolled: isEnrolled(c._id),
-                    toggle: () =>
-                      isEnrolled(c._id)
-                        ? unenroll(currentUser._id, c._id)
-                        : enroll(currentUser._id, c._id),
-                  }
-                : undefined
-            }
+            enrolled={currentUser ? isEnrolled(c._id) : null}
+            onChange={reload}
           />
         ))}
       </div>

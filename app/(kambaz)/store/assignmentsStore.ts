@@ -1,37 +1,38 @@
+// FILE: app/(kambaz)/store/assignmentsStore.ts
+// PURPOSE: Zustand store that CACHES the current course's assignments from the server.
+// WHO USES IT: courses/[cid]/assignments/page.tsx and AssignmentEditor.tsx.
+// DATA FLOW: Assignments screens -> courses/client.ts -> server -> MongoDB, then setAssignments / addAssignment / ...
 import { create } from "zustand";
-import { assignments as initialAssignments } from "../database";
 
+// Field names match the server's assignment schema exactly.
 export type Assignment = {
   _id: string;
   title: string;
   course: string;
-  description: string;
-  points: number;
-  available: string;
-  due: string;
+  description?: string;
+  points?: number;
+  availableDate?: string; // "YYYY-MM-DD"
+  dueDate?: string;
+  untilDate?: string;
 };
 
 type AssignmentsState = {
   assignments: Assignment[];
-  addAssignment: (assignment: Omit<Assignment, "_id">) => void;
+  setAssignments: (assignments: Assignment[]) => void;
+  addAssignment: (assignment: Assignment) => void;
   updateAssignment: (assignment: Assignment) => void;
   deleteAssignment: (assignmentId: string) => void;
 };
 
 export const useAssignmentsStore = create<AssignmentsState>((set) => ({
-  assignments: initialAssignments as Assignment[],
+  assignments: [],
+  setAssignments: (assignments) => set({ assignments }),
+  // Append the assignment the SERVER created (with its real _id).
   addAssignment: (assignment) =>
-    set((state) => ({
-      assignments: [
-        ...state.assignments,
-        { ...assignment, _id: Date.now().toString() },
-      ],
-    })),
+    set((state) => ({ assignments: [...state.assignments, assignment] })),
   updateAssignment: (assignment) =>
     set((state) => ({
-      assignments: state.assignments.map((a) =>
-        a._id === assignment._id ? assignment : a,
-      ),
+      assignments: state.assignments.map((a) => (a._id === assignment._id ? assignment : a)),
     })),
   deleteAssignment: (assignmentId) =>
     set((state) => ({
