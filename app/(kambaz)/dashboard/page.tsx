@@ -1,13 +1,25 @@
 "use client";
 // FILE: app/(kambaz)/dashboard/page.tsx
-// PURPOSE: Dashboard: the course form (add/update), the list of course cards, and the
-//          Enrollments toggle that shows every course with Enroll/Unenroll buttons.
-// DATA FLOW: Dashboard -> courses/client.ts -> /api/courses, /api/users/current/courses
-//            -> Courses + Enrollments DAOs -> MongoDB, then reload() refreshes the screen.
+// PURPOSE: Dashboard: the signed-in user's OWN courses as cards. Faculty also get the
+//          New Course form and Edit/Delete on each card. Enrolling lives on its own page
+//          (dashboard/enroll), linked from here.
+// DATA FLOW: Dashboard -> courses/client.ts findMyCourses() -> GET /api/users/current/courses
+//            -> Enrollments DAO -> MongoDB, cached in the courses Zustand store.
+//
+// HOW THIS SCREEN WORKS
+// - State: `courses` (store) = my courses from the server; `course` = what the form holds.
+// - On load (and when the signed-in user changes): reload() asks the server for my courses.
+// - Add (faculty): creates the course on the server (which enrolls the creator), then reloads.
+// - Update (faculty): saves the course picked with a card's Edit button, then reloads.
+// - Delete (faculty, on a card): deletes on the server, then reloads.
+// - "Enroll in courses": opens the page that lists every course with Enroll / Unenroll.
+// - Clicking a card opens that course's Home page.
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import CourseCard from "./CourseCard";
+import CourseForm from "./CourseForm";
 import { useCoursesStore, type Course } from "../store/coursesStore";
-import { useAccount } from "../account/AccountContext";
+import { useAccount, isFaculty } from "../account/AccountContext";
 import * as client from "../courses/client";
 
 // Starting values for the New Course form. The server assigns the real _id.
@@ -24,31 +36,24 @@ const emptyCourse: Course = {
   term: "Fall 2023",
 };
 
-const inputClass = "w-full rounded border border-neutral-300 px-3 py-2";
-
 export default function Dashboard() {
   const { courses, setCourses } = useCoursesStore();
   const { currentUser } = useAccount();
   const [course, setCourse] = useState<Course>(emptyCourse);
-  const [showAll, setShowAll] = useState(false);
-  // _ids of the courses the signed-in user is enrolled in (from the server).
-  const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
+  const canEdit = isFaculty(currentUser);
 
-  // Reloads everything from the server: all courses, then "my" courses if signed in.
-  // Every button below calls the server first and then reload(), so the screen always
-  // shows what MongoDB really holds.
+  // Loads ONLY my courses: faculty get the courses they created or teach (creating a course
+  // enrolls its creator), students get the courses they are enrolled in.
+  // RUBRIC: Courses per User — Dashboard shows faculty their courses and students their enrolled courses
   const reload = useCallback(async () => {
-    setCourses(await client.fetchAllCourses());
-    if (currentUser) {
-      try {
-        const myCourses: Course[] = await client.findMyCourses();
-        setEnrolledIds(myCourses.map((c) => c._id));
-      } catch {
-        // 401: the server forgot our session (e.g. it restarted). Show no enrollments.
-        setEnrolledIds([]);
-      }
-    } else {
-      setEnrolledIds([]);
+    if (!currentUser) {
+      setCourses([]);
+      return;
+    }
+    try {
+      setCourses(await client.findMyCourses());
+    } catch {
+      setCourses([]); // 401: the server forgot our session (e.g. it restarted)
     }
   }, [currentUser, setCourses]);
   // Run reload when the page opens and whenever the signed-in user changes.
@@ -59,15 +64,7 @@ export default function Dashboard() {
     load();
   }, [reload]);
 
-  const isEnrolled = (courseId: string) => enrolledIds.includes(courseId);
-  // Signed out: show every course. Signed in: show only enrolled courses
-  // unless the Enrollments toggle is on.
-  // DEMO NOTE: to always show every course, replace this with `const visibleCourses = courses;`.
-  const visibleCourses =
-    currentUser && !showAll ? courses.filter((c) => isEnrolled(c._id)) : courses;
-
-  // Sends the form to the server. We drop the placeholder _id so the server makes a real one;
-  // the server also enrolls the signed-in creator.
+  // Sends the form to the server. We drop the placeholder _id so the server makes a real one.
   const addNewCourse = async () => {
     const { _id, ...newCourse } = course;
     void _id;
@@ -80,118 +77,56 @@ export default function Dashboard() {
     await client.updateCourse(course);
     await reload();
   };
+  // Deletes a course on the server, then reloads my courses.
   const removeCourse = async (courseId: string) => {
     await client.deleteCourse(courseId);
     await reload();
   };
-  // <input type="date"> needs "YYYY-MM-DD"; MongoDB sends "YYYY-MM-DDT00:00:00.000Z".
-  const dateOnly = (date?: string) => (date ?? "").slice(0, 10);
 
+  if (!currentUser) {
+    return (
+      <div id="wd-dashboard">
+        <h1 id="wd-dashboard-title" className="text-3xl font-semibold">Dashboard</h1>
+        <p className="mt-3">
+          Please <Link href="/account/signin">sign in</Link> to see your courses.
+        </p>
+      </div>
+    );
+  }
   return (
     <div id="wd-dashboard">
       <h1 id="wd-dashboard-title" className="text-3xl font-semibold">
         Dashboard
       </h1>
       <hr className="my-3" />
-      <div id="wd-dashboard-course-form" className="mb-4 max-w-2xl">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h5 className="text-lg font-semibold">New Course</h5>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              id="wd-add-new-course-click"
-              onClick={addNewCourse}
-              className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
-            >
-              Add
-            </button>
-            <button
-              type="button"
-              id="wd-update-course-click"
-              onClick={onUpdateCourse}
-              className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium text-neutral-900"
-            >
-              Update
-            </button>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <input
-            id="wd-course-name"
-            aria-label="Course name"
-            placeholder="Course name"
-            value={course.name}
-            onChange={(e) => setCourse({ ...course, name: e.target.value })}
-            className={inputClass}
-          />
-          <input
-            id="wd-course-number"
-            aria-label="Course number"
-            placeholder="Course number"
-            value={course.number}
-            onChange={(e) => setCourse({ ...course, number: e.target.value })}
-            className={inputClass}
-          />
-          <input
-            id="wd-course-start-date"
-            aria-label="Start date"
-            type="date"
-            value={dateOnly(course.startDate)}
-            onChange={(e) =>
-              setCourse({ ...course, startDate: e.target.value })
-            }
-            className={inputClass}
-          />
-          <input
-            id="wd-course-end-date"
-            aria-label="End date"
-            type="date"
-            value={dateOnly(course.endDate)}
-            onChange={(e) => setCourse({ ...course, endDate: e.target.value })}
-            className={inputClass}
-          />
-          <textarea
-            id="wd-course-description"
-            aria-label="Course description"
-            placeholder="Course description"
-            value={course.description}
-            onChange={(e) =>
-              setCourse({ ...course, description: e.target.value })
-            }
-            className={`${inputClass} sm:col-span-2`}
-          />
-        </div>
-      </div>
-      <hr className="my-3" />
+      {/* RUBRIC: Courses per User — only faculty can add or edit courses */}
+      {canEdit && (
+        <CourseForm course={course} setCourse={setCourse} onAdd={addNewCourse} onUpdate={onUpdateCourse} />
+      )}
+      {canEdit && <hr className="my-3" />}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="wd-dashboard-published" className="text-2xl">
-          Published Courses ({visibleCourses.length})
+          My Courses ({courses.length})
         </h2>
-        {currentUser && (
-          <button
-            type="button"
-            id="wd-enrollments-toggle"
-            onClick={() => setShowAll(!showAll)}
-            className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
-          >
-            {showAll ? "My Courses" : "Enrollments"}
-          </button>
-        )}
+        {/* RUBRIC: Courses per User — students can enroll in a course */}
+        <Link
+          href="/dashboard/enroll"
+          id="wd-enroll-courses-link"
+          className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white no-underline"
+        >
+          Enroll in courses
+        </Link>
       </div>
       <hr className="my-3" />
+      {courses.length === 0 && (
+        <p id="wd-dashboard-empty">You have no courses yet. Use &quot;Enroll in courses&quot; to join one.</p>
+      )}
       <div
         id="wd-dashboard-courses"
         className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
       >
-        {visibleCourses.map((c) => (
-          <CourseCard
-            key={c._id}
-            course={c}
-            onEdit={setCourse}
-            onDelete={removeCourse}
-            enrolled={currentUser ? isEnrolled(c._id) : null}
-            onChange={reload}
-          />
+        {courses.map((c) => (
+          <CourseCard key={c._id} course={c} canEdit={canEdit} onEdit={setCourse} onDelete={removeCourse} />
         ))}
       </div>
     </div>

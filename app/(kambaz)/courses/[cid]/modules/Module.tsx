@@ -6,6 +6,7 @@ import ModuleControlButtons from "./ModuleControlButtons";
 import type { Module as ModuleType } from "../../../store/modulesStore";
 export default function Module({
   module,
+  canEdit,
   deleteModule,
   editModule,
   updateModule,
@@ -13,6 +14,7 @@ export default function Module({
   children,
 }: {
   module: ModuleType;
+  canEdit: boolean; // true for faculty: shows the edit and delete buttons
   deleteModule: (moduleId: string) => void;
   editModule: (moduleId: string) => void;
   updateModule: (module: ModuleType) => void; // local only, while typing
@@ -37,6 +39,7 @@ export default function Module({
           />
         )}
         <ModuleControlButtons
+          canEdit={canEdit}
           moduleId={module._id}
           deleteModule={deleteModule}
           editModule={editModule}

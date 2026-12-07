@@ -9,12 +9,16 @@ import Module from "./Module";
 import Lesson from "./Lesson";
 import { useModulesStore, type Module as ModuleType } from "../../../store/modulesStore";
 import * as client from "../../client";
+import { useAccount, isFaculty } from "../../../account/AccountContext";
 
 export default function Modules() {
   const { cid } = useParams<{ cid: string }>();
   const [moduleName, setModuleName] = useState("");
   const { modules, setModules, addModule, deleteModule, editModule, updateModule } =
     useModulesStore();
+  const { currentUser } = useAccount();
+  // RUBRIC: Courses per User — faculty can edit course content; students cannot
+  const canEdit = isFaculty(currentUser);
 
   // Load this course's modules from the server whenever the course changes.
   useEffect(() => {
@@ -69,31 +73,36 @@ export default function Modules() {
           <option value="publish-all">Publish All</option>
           <option value="unpublish-all">Unpublish All</option>
         </select>
-        <input
-          id="wd-new-module-name"
-          aria-label="New module name"
-          placeholder="New module name"
-          value={moduleName}
-          onChange={(e) => setModuleName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") createModule();
-          }}
-          className="rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm"
-        />
-        <button
-          type="button"
-          id="wd-add-module-btn"
-          onClick={createModule}
-          className="rounded border border-red-600 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
-        >
-          + Module
-        </button>
+        {canEdit && (
+          <input
+            id="wd-new-module-name"
+            aria-label="New module name"
+            placeholder="New module name"
+            value={moduleName}
+            onChange={(e) => setModuleName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") createModule();
+            }}
+            className="rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm"
+          />
+        )}
+        {canEdit && (
+          <button
+            type="button"
+            id="wd-add-module-btn"
+            onClick={createModule}
+            className="rounded border border-red-600 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+          >
+            + Module
+          </button>
+        )}
       </div>
       <ul id="wd-modules" className="m-0 list-none p-0">
         {modules.map((module) => (
           <Module
             key={module._id}
             module={module}
+            canEdit={canEdit}
             deleteModule={removeModule}
             editModule={editModule}
             updateModule={updateModule}

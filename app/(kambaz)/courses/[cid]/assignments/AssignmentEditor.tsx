@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAssignmentsStore, type Assignment } from "../../../store/assignmentsStore";
 import * as client from "../../client";
+import { useAccount, isFaculty } from "../../../account/AccountContext";
 export default function AssignmentEditor({
   cid,
   aid,
@@ -17,6 +18,8 @@ export default function AssignmentEditor({
 }) {
   const router = useRouter();
   const { addAssignment, updateAssignment } = useAssignmentsStore();
+  const { currentUser } = useAccount();
+  const canEdit = isFaculty(currentUser); // students can read the assignment but not save it
   const isNew = aid === "new";
   // Starting values for a brand-new assignment (dates are "YYYY-MM-DD" for the date inputs).
   // DEMO NOTE: change the default points or dates for new assignments here.
@@ -251,14 +254,16 @@ export default function AssignmentEditor({
         >
           Cancel
         </Link>
-        <button
-          type="button"
-          onClick={save}
-          id="wd-save"
-          className="rounded border border-red-600 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
-        >
-          Save
-        </button>
+        {canEdit && (
+          <button
+            type="button"
+            onClick={save}
+            id="wd-save"
+            className="rounded border border-red-600 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+          >
+            Save
+          </button>
+        )}
       </div>
     </div>
   );

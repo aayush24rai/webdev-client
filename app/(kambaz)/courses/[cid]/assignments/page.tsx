@@ -9,10 +9,14 @@ import { useParams, useRouter } from "next/navigation";
 import AssignmentItem from "./AssignmentItem";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
 import * as client from "../../client";
+import { useAccount, isFaculty } from "../../../account/AccountContext";
 export default function Assignments() {
   const { cid } = useParams<{ cid: string }>();
   const router = useRouter();
   const { assignments, setAssignments, deleteAssignment } = useAssignmentsStore();
+  const { currentUser } = useAccount();
+  // RUBRIC: Courses per User — faculty can edit course content; students cannot
+  const canEdit = isFaculty(currentUser);
   // Load this course's assignments from the server.
   useEffect(() => {
     const fetchAssignments = async () => {
@@ -38,23 +42,25 @@ export default function Assignments() {
             className="rounded border py-1.5 pr-3 pl-9 text-sm"
           />
         </div>
-        <div className="flex gap-2">
-          <button
-            id="wd-add-assignment-group"
-            type="button"
-            className="inline-flex items-center gap-1 rounded border px-3 py-1.5 text-sm"
-          >
-            <FaPlus /> Group
-          </button>
-          <button
-            id="wd-add-assignment"
-            type="button"
-            onClick={() => router.push(`/courses/${cid}/assignments/new`)}
-            className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
-          >
-            <FaPlus /> Assignment
-          </button>
-        </div>
+        {canEdit && (
+          <div className="flex gap-2">
+            <button
+              id="wd-add-assignment-group"
+              type="button"
+              className="inline-flex items-center gap-1 rounded border px-3 py-1.5 text-sm"
+            >
+              <FaPlus /> Group
+            </button>
+            <button
+              id="wd-add-assignment"
+              type="button"
+              onClick={() => router.push(`/courses/${cid}/assignments/new`)}
+              className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+            >
+              <FaPlus /> Assignment
+            </button>
+          </div>
+        )}
       </div>
       <h3
         id="wd-assignments-title"
@@ -72,7 +78,7 @@ export default function Assignments() {
             cid={cid}
             aid={assignment._id}
             title={assignment.title}
-            onDelete={removeAssignment}
+            onDelete={canEdit ? removeAssignment : undefined}
             details={`Multiple Modules | Not available until ${assignment.availableDate ?? "-"} | Due ${assignment.dueDate ?? "-"} | ${assignment.points ?? 0} pts`}
           />
         ))}

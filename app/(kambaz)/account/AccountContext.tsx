@@ -30,6 +30,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// True when this user is FACULTY. The ONE place the client decides "is this faculty?";
+// screens call isFaculty(currentUser) to show or hide editing controls.
+// (The server checks the same rule in Kambaz/auth.ts, so hiding a button is not the only guard.)
+// DEMO NOTE: to let ADMIN users see the faculty controls too, also return true for "ADMIN".
+export function isFaculty(user: User | null) {
+  return user?.role === "FACULTY";
+}
+
 // Hook: const { currentUser, setCurrentUser } = useAccount();
 export function useAccount() {
   return useContext(AccountContext);
