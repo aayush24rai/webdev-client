@@ -26,13 +26,21 @@ export default function QuizPreview() {
   const [answers, setAnswers] = useState<Answers>({});
   const [graded, setGraded] = useState<{ score: number; results: Results } | null>(null);
 
+  // Runs when the page opens (and if the quiz id in the URL changes).
   useEffect(() => {
+    // Fetches the quiz WITH its answer key (faculty only) so it can be shown and graded.
     const loadQuiz = async () => {
       setQuiz(await client.findQuizById(qid));
     };
     loadQuiz();
   }, [qid]);
 
+  // Records one answer in the local answers object. Nothing is sent until Submit.
+  const answerQuestion = (questionId: string, value: string | boolean) => {
+    setAnswers({ ...answers, [questionId]: value });
+  };
+  // Sends the answers to POST /preview: the server grades them with the same gradeQuiz as a
+  // real attempt but saves nothing. The score and ✓/✗ results are kept in `graded`.
   // RUBRIC: Quiz Preview — after previewing, faculty see their score and wrong answers
   const submit = async () => {
     setGraded(await client.previewQuiz(qid, answers));
@@ -58,10 +66,11 @@ export default function QuizPreview() {
         </p>
       )}
       {/* RUBRIC: Quiz Preview — faculty see the quiz as students do and can answer it */}
+      {/* After grading, onAnswer is left out, which makes every input read-only. */}
       {quiz.questions.map((question) => (
         <QuestionView key={question._id} question={question} answer={answers[question._id]}
           result={graded ? graded.results[question._id] : undefined}
-          onAnswer={graded ? undefined : (value) => setAnswers({ ...answers, [question._id]: value })} />
+          onAnswer={graded ? undefined : (value) => answerQuestion(question._id, value)} />
       ))}
       <div className="flex gap-2">
         {!graded && (

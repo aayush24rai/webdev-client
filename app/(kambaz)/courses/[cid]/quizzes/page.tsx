@@ -21,10 +21,15 @@ import * as client from "../../client";
 
 // Returns a NEW array sorted A→Z by one field (empty values first). The original is not changed.
 // RUBRIC: Quiz List — Sort by name, due date, or available date
-// DEMO NOTE: to sort newest first, swap a and b inside localeCompare.
+// DEMO NOTE: to sort Z→A (newest first), change the return line to
+//            `return second.localeCompare(first);`
 function sortQuizzes(quizzes: Quiz[], field: SortField) {
   const sorted = [...quizzes];
-  sorted.sort((a, b) => (a[field] ?? "").localeCompare(b[field] ?? ""));
+  sorted.sort((a, b) => {
+    const first = a[field] ?? ""; // a missing date counts as "" so it sorts first
+    const second = b[field] ?? "";
+    return first.localeCompare(second);
+  });
   return sorted;
 }
 

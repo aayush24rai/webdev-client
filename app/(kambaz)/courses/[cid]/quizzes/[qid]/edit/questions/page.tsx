@@ -29,7 +29,9 @@ export default function QuizQuestionsEditor() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [newQuestionId, setNewQuestionId] = useState("");
 
+  // Runs when the page opens (and if the quiz id in the URL changes).
   useEffect(() => {
+    // Fetches the quiz and copies its questions into the local list this page edits.
     const loadQuiz = async () => {
       const loaded = await client.findQuizById(qid);
       setQuiz(loaded);
@@ -38,6 +40,8 @@ export default function QuizQuestionsEditor() {
     loadQuiz();
   }, [qid]);
 
+  // Adds a new multiple choice question at the bottom and remembers its id so it opens in
+  // edit mode. Nothing is sent to the server until Save.
   // RUBRIC: Questions Editor — New Question adds to the bottom, multiple choice by default
   const addQuestion = () => {
     const question = newQuestion();
@@ -52,6 +56,8 @@ export default function QuizQuestionsEditor() {
   const deleteQuestion = (questionId: string) => {
     setQuestions(questions.filter((question) => question._id !== questionId));
   };
+  // Sends the whole local question list to the server (PUT), then opens Quiz Details.
+  // `published` comes from the loaded quiz unchanged, so saving never publishes.
   // RUBRIC: Questions Editor — Save saves the questions without publishing the quiz
   const save = async () => {
     if (!quiz) return;

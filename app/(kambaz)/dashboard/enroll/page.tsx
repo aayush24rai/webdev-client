@@ -28,6 +28,7 @@ export default function EnrollInCourses() {
     const myCourses: Course[] = await client.findMyCourses();
     setEnrolledIds(myCourses.map((course) => course._id));
   }, [currentUser]);
+  // Run reload when the page opens and whenever the signed-in user changes.
   useEffect(() => {
     const load = async () => {
       await reload();

@@ -77,8 +77,16 @@ A quiz's points are never stored. `getQuizPoints(quiz)` adds up the question poi
 
 - Time limit, shuffle, one question at a time, webcam, lock questions and access code are saved and shown,
   but not enforced while a student takes the quiz. The rubric only requires editing them.
-- Availability dates are checked in the browser. The server checks only "published" and the attempt limit.
-- Faculty-written HTML is shown as-is (no sanitizing library), because only trusted faculty can write it.
+- "Show correct answers" is saved but not used: Results always show ✓/✗ per question and never the
+  answer key. (With NEVER, a ✗ on a true/false question still tells the student the other answer.)
+- Availability dates are checked in the browser (Quiz Details hides Start, and the Take page sends
+  a student back if the quiz is closed). The server checks only "published" and the attempt limit.
+- Roles are checked, but not course membership: any FACULTY account can edit any course's quizzes,
+  and a signed-in student can open a published quiz of a course they are not enrolled in.
+- Anyone can sign up as FACULTY (the assignment asks for a role dropdown at sign up), so "faculty"
+  is not a real trust boundary on a public deployment.
+- Quiz HTML is shown as-is (no sanitizing library). Because anyone can become faculty, a bad actor
+  could save harmful HTML in a quiz. Fine for a class demo; a real site would sanitize it.
 
 ## User guide
 

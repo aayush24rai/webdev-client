@@ -3,6 +3,12 @@
 // PURPOSE: Assignments list for one course, with delete and a button to create a new one.
 // DATA FLOW: this page -> courses/client.ts -> /api/courses/:cid/assignments, /api/assignments/:id
 //            -> Assignments DAO -> MongoDB "assignments", cached in the Zustand store.
+//
+// HOW THIS SCREEN WORKS
+// - State: `assignments` live in the Zustand store; `canEdit` = is the user faculty.
+// - On load: fetches this course's assignments from the server.
+// - "+ Assignment" (faculty only): opens the editor at .../assignments/new.
+// - Trash icon (faculty only): asks to confirm, then deletes on the server.
 import { useEffect } from "react";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import { useParams, useRouter } from "next/navigation";

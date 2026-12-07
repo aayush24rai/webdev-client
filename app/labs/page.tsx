@@ -1,7 +1,12 @@
 // FILE: app/labs/page.tsx
 // PURPOSE: Landing page: name, section, links to both GitHub repositories and both live
 //          sites of the final project, and links to every lab.
+// WHO USES IT: the Next.js router at the URL /labs (also the "Help" link in the sidebar).
 // DATA FLOW: static page, no server calls.
+//
+// HOW THIS SCREEN WORKS
+// - No state and nothing loads: it only shows links.
+// - The project links open the two GitHub branches and the two live sites in a new tab.
 import Link from "next/link";
 
 // Live URLs of the final project (branch `project`).
@@ -9,6 +14,7 @@ import Link from "next/link";
 const PROJECT_FRONTEND_URL = "https://webdev-client-git-project-my-vercel10.vercel.app";
 const PROJECT_BACKEND_URL = "RENDER_URL_AFTER_DEPLOY";
 
+// The landing page itself: a list of links, nothing interactive.
 export default function Labs() {
   return (
     <div id="wd-labs">

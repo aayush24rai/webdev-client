@@ -125,8 +125,8 @@ export default function Dashboard() {
         id="wd-dashboard-courses"
         className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
       >
-        {courses.map((c) => (
-          <CourseCard key={c._id} course={c} canEdit={canEdit} onEdit={setCourse} onDelete={removeCourse} />
+        {courses.map((myCourse) => (
+          <CourseCard key={myCourse._id} course={myCourse} canEdit={canEdit} onEdit={setCourse} onDelete={removeCourse} />
         ))}
       </div>
     </div>

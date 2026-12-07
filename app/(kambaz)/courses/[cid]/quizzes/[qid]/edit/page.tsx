@@ -26,19 +26,23 @@ export default function QuizDetailsEditor() {
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const listUrl = `/courses/${cid}/quizzes`;
 
+  // Runs when the page opens (and if the quiz id in the URL changes).
   useEffect(() => {
+    // Fetches the quiz from the server into the local copy the form edits.
     const loadQuiz = async () => {
       setQuiz(await client.findQuizById(qid));
     };
     loadQuiz();
   }, [qid]);
 
+  // Sends the local copy to the server (PUT), then opens Quiz Details to show the result.
   // RUBRIC: Quiz Details Editor — Save saves and opens Quiz Details
   const save = async () => {
     if (!quiz) return;
     await client.updateQuiz(quiz);
     router.push(`${listUrl}/${qid}`);
   };
+  // Same as save, but also sets published = true, then opens the Quiz List (it shows ✅).
   // RUBRIC: Quiz Details Editor — Save and Publish publishes and opens the Quiz List
   const saveAndPublish = async () => {
     if (!quiz) return;

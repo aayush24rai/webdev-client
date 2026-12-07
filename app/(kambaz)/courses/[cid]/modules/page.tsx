@@ -3,6 +3,13 @@
 // PURPOSE: The Modules screen for one course: list, add, rename, and delete modules.
 // DATA FLOW: Modules page -> courses/client.ts -> /api/courses/:cid/modules and /api/modules/:id
 //            -> Modules DAO -> MongoDB "modules", then the Zustand store caches the result.
+//
+// HOW THIS SCREEN WORKS
+// - State: `modules` live in the Zustand store; `moduleName` = the new module's name being
+//   typed; `canEdit` = is the user faculty.
+// - On load: fetches this course's modules from the server.
+// - "+ Module" (faculty only): creates a module on the server.
+// - Pencil / trash (faculty only): rename (saved on Enter or click away) or delete a module.
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Module from "./Module";

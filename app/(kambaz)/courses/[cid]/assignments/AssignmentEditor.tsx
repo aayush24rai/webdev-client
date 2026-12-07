@@ -1,6 +1,7 @@
 "use client";
 // FILE: app/(kambaz)/courses/[cid]/assignments/AssignmentEditor.tsx
 // PURPOSE: Create or edit one assignment. The URL .../assignments/new creates; any other id edits.
+// WHO USES IT: assignments/[aid]/page.tsx (the route for one assignment).
 // DATA FLOW: Editor -> courses/client.ts -> POST /api/courses/:cid/assignments or
 //            PUT /api/assignments/:aid -> Assignments DAO -> MongoDB
 import Link from "next/link";

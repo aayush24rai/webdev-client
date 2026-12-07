@@ -3,6 +3,13 @@
 // PURPOSE: Sign up screen. Creates an account on the server, which also signs it in.
 //          The new user picks Faculty or Student here.
 // DATA FLOW: Signup -> account/client.ts signup() -> POST /api/users/signup -> Users DAO -> MongoDB
+//
+// HOW THIS SCREEN WORKS
+// - State: `user` = { username, password, role } being typed; `verify` = the repeated
+//   password; `error` = the message shown when sign up fails.
+// - On load: nothing is fetched.
+// - Role dropdown: Student (default) or Faculty.
+// - Sign up: checks the passwords match, creates the account, then opens the Profile.
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";

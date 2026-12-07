@@ -3,6 +3,12 @@
 // PURPOSE: Shows and edits the signed-in user's profile; also signs out.
 // DATA FLOW: Profile -> account/client.ts updateUser()/signout() -> PUT /api/users/:id or POST /signout
 //            -> Users DAO -> MongoDB, then setCurrentUser with the server's answer.
+//
+// HOW THIS SCREEN WORKS
+// - State: `profile` = a local copy of the signed-in user that the form edits; `error`.
+// - On load: nothing is fetched (the user is already known); signed out -> go to Sign in.
+// - Role dropdown: enabled only for an ADMIN, so nobody can make themselves faculty here.
+// - Update: saves the form to the server. Sign out: ends the session and goes to Sign in.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as client from "../client";

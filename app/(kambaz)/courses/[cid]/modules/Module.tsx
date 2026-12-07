@@ -1,6 +1,8 @@
 // FILE: app/(kambaz)/courses/[cid]/modules/Module.tsx
 // PURPOSE: One module row: its name (or a name input while editing), control buttons, lessons.
 // WHO USES IT: modules/page.tsx, which passes in the functions that talk to the server.
+// DATA FLOW: no server calls here; edits go up through the props to modules/page.tsx
+//            -> courses/client.ts -> /api/modules -> MongoDB.
 import type { ReactNode } from "react";
 import ModuleControlButtons from "./ModuleControlButtons";
 import type { Module as ModuleType } from "../../../store/modulesStore";

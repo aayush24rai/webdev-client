@@ -23,10 +23,15 @@ export default function PossibleAnswersEditor({
   const removeAnswer = (index: number) => {
     onChange(answers.filter((answer, i) => i !== index));
   };
+  // Adds an empty answer box at the bottom for faculty to fill in.
+  const addAnswer = () => {
+    onChange([...answers, ""]);
+  };
 
   return (
     <div className="wd-possible-answers space-y-2">
       <p className="text-sm text-neutral-600">Any of these answers is correct (upper/lower case does not matter).</p>
+      {/* Answers are plain strings with no id, so the position is the key. */}
       {answers.map((answer, index) => (
         <div key={index} className="flex items-center gap-2">
           <span className="w-28 text-sm text-green-700">Possible Answer</span>
@@ -38,7 +43,7 @@ export default function PossibleAnswersEditor({
           </button>
         </div>
       ))}
-      <button type="button" className="wd-add-answer text-sm text-red-600" onClick={() => onChange([...answers, ""])}>
+      <button type="button" className="wd-add-answer text-sm text-red-600" onClick={addAnswer}>
         + Add Another Answer
       </button>
     </div>
