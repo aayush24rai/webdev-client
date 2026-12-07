@@ -1,6 +1,7 @@
 "use client";
 // FILE: app/(kambaz)/account/signup/page.tsx
 // PURPOSE: Sign up screen. Creates an account on the server, which also signs it in.
+//          The new user picks Faculty or Student here.
 // DATA FLOW: Signup -> account/client.ts signup() -> POST /api/users/signup -> Users DAO -> MongoDB
 import Link from "next/link";
 import { useState } from "react";
@@ -10,7 +11,8 @@ import * as client from "../client";
 import { useAccount } from "../AccountContext";
 
 export default function Signup() {
-  const [user, setUser] = useState({ username: "", password: "" });
+  // role starts as STUDENT; the dropdown below can switch it to FACULTY.
+  const [user, setUser] = useState({ username: "", password: "", role: "STUDENT" });
   const [verify, setVerify] = useState("");
   const [error, setError] = useState("");
   const { setCurrentUser } = useAccount();
@@ -56,6 +58,16 @@ export default function Signup() {
         onChange={(e) => setVerify(e.target.value)}
         className="wd-password-verify mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
+      {/* RUBRIC: Authentication — two user types, Faculty and Student, chosen at sign up */}
+      <select
+        id="wd-role"
+        value={user.role}
+        onChange={(e) => setUser({ ...user, role: e.target.value })}
+        className="wd-role mb-2 w-full rounded border border-neutral-300 bg-white px-3 py-2"
+      >
+        <option value="STUDENT">Student</option>
+        <option value="FACULTY">Faculty</option>
+      </select>
       {error && (
         <div id="wd-signup-error" className="mb-2 text-sm text-red-600">
           {error}

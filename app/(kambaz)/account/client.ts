@@ -35,7 +35,7 @@ export const signin = async (credentials: { username: string; password: string }
   return response.data;
 };
 // Creates an account and signs it in. Throws with a 400 if the username is taken.
-export const signup = async (user: { username: string; password: string }) => {
+export const signup = async (user: { username: string; password: string; role: string }) => {
   const response = await axiosWithCredentials.post(`${USERS_API}/signup`, user);
   return response.data;
 };

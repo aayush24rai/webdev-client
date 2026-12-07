@@ -20,6 +20,9 @@ export default function Profile() {
     if (!currentUser) router.replace("/account/signin");
   }, [currentUser, router]);
   if (!currentUser || !profile) return null;
+  // Only an ADMIN may change roles (the server enforces this too), so a student
+  // cannot turn themselves into faculty here.
+  const canChangeRole = currentUser.role === "ADMIN";
   // Saves the form. The server never sends the password back, so the field starts empty;
   // we only send a password if the user typed a new one (otherwise we'd save "").
   const updateProfile = async () => {
@@ -85,7 +88,8 @@ export default function Profile() {
         id="wd-role"
         value={profile.role ?? "USER"}
         onChange={(e) => setProfile({ ...profile, role: e.target.value })}
-        className={`${inputClass} bg-white`}
+        disabled={!canChangeRole}
+        className={`${inputClass} bg-white disabled:bg-neutral-100`}
       >
         <option value="USER">User</option>
         <option value="ADMIN">Admin</option>
