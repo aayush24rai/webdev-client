@@ -1,4 +1,13 @@
+// FILE: app/labs/page.tsx
+// PURPOSE: Landing page: name, section, links to both GitHub repositories and both live
+//          sites of the final project, and links to every lab.
+// DATA FLOW: static page, no server calls.
 import Link from "next/link";
+
+// Live URLs of the final project (branch `project`).
+// DEMO NOTE: if a deployment URL changes, update it here.
+const PROJECT_FRONTEND_URL = "https://webdev-client-git-project-my-vercel10.vercel.app";
+const PROJECT_BACKEND_URL = "RENDER_URL_AFTER_DEPLOY";
 
 export default function Labs() {
   return (
@@ -14,6 +23,29 @@ export default function Labs() {
       >
         GitHub repository
       </a>
+      <h2 className="mt-4 text-xl font-semibold">Final Project: Kambaz Quizzes</h2>
+      <ul id="wd-project-links">
+        <li>
+          Client repository (React / Next.js):{" "}
+          <a href="https://github.com/aayush24rai/webdev-client/tree/project" id="wd-client-repo" target="_blank" rel="noreferrer">
+            github.com/aayush24rai/webdev-client
+          </a>
+        </li>
+        <li>
+          Server repository (Node / Express):{" "}
+          <a href="https://github.com/aayush24rai/webdev-server/tree/project" id="wd-server-repo" target="_blank" rel="noreferrer">
+            github.com/aayush24rai/webdev-server
+          </a>
+        </li>
+        <li>
+          Live site (frontend):{" "}
+          <a href={PROJECT_FRONTEND_URL} id="wd-frontend-url" target="_blank" rel="noreferrer">{PROJECT_FRONTEND_URL}</a>
+        </li>
+        <li>
+          Live server (backend):{" "}
+          <a href={PROJECT_BACKEND_URL} id="wd-backend-url" target="_blank" rel="noreferrer">{PROJECT_BACKEND_URL}</a>
+        </li>
+      </ul>
       <ul>
         <li>
           <Link href="/labs/lab1" id="wd-lab1-link">Lab 1: HTML Examples</Link>
