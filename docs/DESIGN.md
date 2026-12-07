@@ -71,6 +71,7 @@ A quiz's points are never stored. `getQuizPoints(quiz)` adds up the question poi
 | Details and Questions tabs are **two pages** (`edit`, `edit/questions`) | Preview's "Edit Quiz" can link straight to the Questions tab. Each tab has its own Save / Cancel. |
 | Local `useState` on each quiz screen, no shared store | Every screen loads the one quiz it needs. There's nothing to keep in sync. |
 | `react-simple-wysiwyg` for HTML | One small package (~4 kB) with no dependencies that works with React 19. |
+| `dompurify` before showing HTML | Anyone can sign up as faculty, so quiz HTML is untrusted. DOMPurify removes scripts and keeps formatting. The owner approved this second library after the security review. |
 | Separate database `kambaz-project` | The Assignment 6 data in `kambaz` is never touched. |
 
 ### Known limitations (on purpose, to keep the project simple)
@@ -85,8 +86,8 @@ A quiz's points are never stored. `getQuizPoints(quiz)` adds up the question poi
   and a signed-in student can open a published quiz of a course they are not enrolled in.
 - Anyone can sign up as FACULTY (the assignment asks for a role dropdown at sign up), so "faculty"
   is not a real trust boundary on a public deployment.
-- Quiz HTML is shown as-is (no sanitizing library). Because anyone can become faculty, a bad actor
-  could save harmful HTML in a quiz. Fine for a class demo; a real site would sanitize it.
+- Quiz HTML is cleaned with DOMPurify when it is shown, not when it is saved, so the database can
+  still hold harmful HTML (it just never runs in Kambaz).
 
 ## User guide
 
