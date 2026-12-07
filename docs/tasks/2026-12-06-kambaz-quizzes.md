@@ -129,7 +129,7 @@ walkthrough on the live URLs.
 - Copy-quiz-to-another-course (optional in the requirements).
 - Actually enforcing time limit, shuffle, one-question-at-a-time, webcam, lock-after-answering or
   access code. The rubric only requires editing and showing these fields.
-- Sanitizing faculty-written HTML (it would need DOMPurify, a second library). Faculty are trusted.
+- ~~Sanitizing faculty-written HTML~~: moved into scope after the security review (decision 6).
 
 ## Verification
 Evidence screenshots go in `~/classes/CS5610/evidence/project/<section>-<n>.png` (outside both
@@ -248,6 +248,13 @@ Review and deploy
 3. Server tests: yes, `npm test` with `grading.test.ts` (built-in `node:test`).
 4. Keep the `@AGENTS.md` line in the client CLAUDE.md.
 5. Dashboard shows only my courses. Enroll/Unenroll moves to a separate "Enroll in courses" page.
+
+After the security review (2026-12-06):
+6. Add `dompurify` (an exception to the one-library rule) and sanitize quiz HTML in HtmlView.tsx.
+7. Fix the A6 user routes: a signed-in user may update only themselves unless they are ADMIN;
+   only an ADMIN may delete users.
+8. A student must be enrolled in the quiz's course to submit an attempt.
+9. Course-level faculty checks (faculty of course A editing course B): documented, not built.
 
 ## Open questions
 None.

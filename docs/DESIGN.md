@@ -71,6 +71,7 @@ A quiz's points are never stored. `getQuizPoints(quiz)` adds up the question poi
 | Details and Questions tabs are **two pages** (`edit`, `edit/questions`) | Preview's "Edit Quiz" can link straight to the Questions tab. Each tab has its own Save / Cancel. |
 | Local `useState` on each quiz screen, no shared store | Every screen loads the one quiz it needs. There's nothing to keep in sync. |
 | `react-simple-wysiwyg` for HTML | One small package (~4 kB) with no dependencies that works with React 19. |
+| Users edit only themselves | `PUT /api/users/:id` needs that user or an ADMIN, and `DELETE` needs an ADMIN. Before this, anyone could change the admin's password. The People panel shows edit/delete to admins only, and Lab 6's edit/delete work only when signed in as an ADMIN. |
 | `dompurify` before showing HTML | Anyone can sign up as faculty, so quiz HTML is untrusted. DOMPurify removes scripts and keeps formatting. The owner approved this second library after the security review. |
 | Separate database `kambaz-project` | The Assignment 6 data in `kambaz` is never touched. |
 

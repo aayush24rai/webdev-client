@@ -11,6 +11,7 @@ import { FaUserCircle } from "react-icons/fa";
 import { IoCloseSharp } from "react-icons/io5";
 import * as client from "../../../account/client";
 import type { User } from "../../../account/client";
+import { useAccount } from "../../../account/AccountContext";
 
 export default function PeopleDetails({
   uid,
@@ -22,6 +23,10 @@ export default function PeopleDetails({
   const [user, setUser] = useState<User | null>(null);
   const [name, setName] = useState("");
   const [editing, setEditing] = useState(false);
+  const { currentUser } = useAccount();
+  // Only an ADMIN may rename, change the role of, or delete another person (the server
+  // refuses everyone else with 403), so the controls are shown to admins only.
+  const canEdit = currentUser?.role === "ADMIN";
 
   // Load this person from the server whenever the uid changes.
   useEffect(() => {
@@ -67,9 +72,11 @@ export default function PeopleDetails({
         {!editing && (
           <span className="wd-name">
             {user.firstName} {user.lastName}
-            <button type="button" onClick={() => setEditing(true)} className="wd-edit ms-2 text-base" aria-label="Edit name">
-              <FaPencil className="inline" />
-            </button>
+            {canEdit && (
+              <button type="button" onClick={() => setEditing(true)} className="wd-edit ms-2 text-base" aria-label="Edit name">
+                <FaPencil className="inline" />
+              </button>
+            )}
           </span>
         )}
         {editing && (
@@ -94,6 +101,7 @@ export default function PeopleDetails({
         <select
           className="wd-roles rounded border border-neutral-300 px-1"
           value={user.role}
+          disabled={!canEdit}
           onChange={(e) => saveRole(e.target.value)}
         >
           <option value="STUDENT">STUDENT</option>
@@ -111,9 +119,11 @@ export default function PeopleDetails({
         <button type="button" onClick={onClose} className="wd-cancel rounded bg-neutral-200 px-3 py-1.5">
           Cancel
         </button>
-        <button type="button" onClick={deleteUser} className="wd-delete rounded bg-red-600 px-3 py-1.5 text-white">
-          Delete
-        </button>
+        {canEdit && (
+          <button type="button" onClick={deleteUser} className="wd-delete rounded bg-red-600 px-3 py-1.5 text-white">
+            Delete
+          </button>
+        )}
       </div>
     </div>
   );
