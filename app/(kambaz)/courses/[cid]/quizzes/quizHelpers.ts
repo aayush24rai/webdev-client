@@ -123,10 +123,15 @@ export function formatDate(date?: string) {
   });
 }
 
+// The label getAvailability returns for an open quiz. Other screens compare against this
+// constant (not the words), so changing the wording here can't break the Start Quiz button.
+export const AVAILABLE = "Available";
+
 // The ONE place availability is decided. "YYYY-MM-DD" strings compare correctly as text,
 // so plain < and > work. Input: the quiz and (optionally) today's date. Output: the label.
 // RUBRIC: Quiz List — Closed / Available / Not available until <AVAILABLE DATE>
-// DEMO NOTE: to change the wording, edit the three return lines below.
+// DEMO NOTE: to change the wording, edit the "Closed" and "Not available until" lines below,
+//            or the AVAILABLE constant above.
 export function getAvailability(quiz: Quiz, today: string = todayString()) {
   if (quiz.untilDate && today > quiz.untilDate) {
     return "Closed";
@@ -134,7 +139,7 @@ export function getAvailability(quiz: Quiz, today: string = todayString()) {
   if (quiz.availableDate && today < quiz.availableDate) {
     return `Not available until ${formatDate(quiz.availableDate)}`;
   }
-  return "Available";
+  return AVAILABLE;
 }
 
 // A new, empty answer choice. crypto.randomUUID() makes a unique id in the browser.

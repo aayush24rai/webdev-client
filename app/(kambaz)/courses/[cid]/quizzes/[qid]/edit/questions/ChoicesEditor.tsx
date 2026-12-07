@@ -26,9 +26,15 @@ export default function ChoicesEditor({
   const setText = (choiceId: string, text: string) => {
     onChange(choices.map((choice) => (choice._id === choiceId ? { ...choice, text } : choice)));
   };
-  // Removes one choice.
+  // Removes one choice. If it was the correct one, the first choice left becomes correct,
+  // so the question is never saved without a right answer (nobody could score on it).
   const removeChoice = (choiceId: string) => {
-    onChange(choices.filter((choice) => choice._id !== choiceId));
+    const remaining = choices.filter((choice) => choice._id !== choiceId);
+    const hasCorrect = remaining.some((choice) => choice.correct);
+    if (!hasCorrect && remaining.length > 0) {
+      remaining[0] = { ...remaining[0], correct: true };
+    }
+    onChange(remaining);
   };
   // Adds an empty choice at the bottom. The first choice ever added starts as the correct one.
   const addChoice = () => {
@@ -46,10 +52,13 @@ export default function ChoicesEditor({
           </span>
           <textarea className="wd-choice-text flex-1 rounded border border-neutral-300 px-2 py-1" rows={1}
             value={choice.text} onChange={(e) => setText(choice._id, e.target.value)} />
-          <button type="button" aria-label="Remove choice" className="wd-remove-choice text-red-600"
-            onClick={() => removeChoice(choice._id)}>
-            <FaTrash />
-          </button>
+          {/* The last choice can't be removed: a question needs at least one answer. */}
+          {choices.length > 1 && (
+            <button type="button" aria-label="Remove choice" className="wd-remove-choice text-red-600"
+              onClick={() => removeChoice(choice._id)}>
+              <FaTrash />
+            </button>
+          )}
         </div>
       ))}
       <button type="button" className="wd-add-choice text-sm text-red-600" onClick={addChoice}>

@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import HtmlView from "../HtmlView";
-import { type Attempt, type Quiz, formatDate, getAvailability, getQuizPoints } from "../quizHelpers";
+import { AVAILABLE, type Attempt, type Quiz, formatDate, getAvailability, getQuizPoints } from "../quizHelpers";
 import * as client from "../../../client";
 
 // Props: the course id (for links) and the quiz (already without its answer key).
@@ -28,9 +28,11 @@ export default function StudentQuizStart({ cid, quiz }: { cid: string; quiz: Qui
   }, [quiz._id]);
 
   const availability = getAvailability(quiz);
-  // Start is offered only while the quiz is open and attempts remain.
+  // Start is offered only while the quiz is open, attempts remain, and it has questions
+  // (an empty quiz would use up an attempt for 0 points).
   // RUBRIC: Persist Answers — once attempts are used up, the student cannot retake the quiz
-  const canStart = availability === "Available" && attemptsLeft !== null && attemptsLeft > 0;
+  const hasAttemptsLeft = attemptsLeft !== null && attemptsLeft > 0;
+  const canStart = availability === AVAILABLE && hasAttemptsLeft && quiz.questions.length > 0;
   return (
     <div>
       <HtmlView html={quiz.description} className="mb-4" />
