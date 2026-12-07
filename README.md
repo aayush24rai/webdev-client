@@ -41,6 +41,5 @@ types (2 attempts allowed) and one unpublished quiz.
 - `app/(kambaz)/courses/client.ts`: every HTTP call about courses, modules, assignments and quizzes.
 - `app/(kambaz)/dashboard/`: my courses, plus `enroll/` for enrolling in other courses.
 - `docs/DESIGN.md`: goals, architecture, data model, design decisions, user guide.
-- `docs/DEMO-SCRIPT.md`, `docs/CODEWALK-PROJECT.md`, `docs/GLOSSARY.md`: demo preparation.
 
 Search the code for `RUBRIC:` to find the code behind each rubric line, and `DEMO NOTE:` for easy live changes.

@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# not part of the project: agent rules and demo-prep notes (kept locally only)
+CLAUDE.md
+AGENTS.md
+docs/tasks/
+docs/DEMO-SCRIPT.md
+docs/CODEWALK-PROJECT.md
+docs/GLOSSARY.md
+evidence/
