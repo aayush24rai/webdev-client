@@ -12,7 +12,7 @@ import Link from "next/link";
 // Live URLs of the final project (branch `project`).
 // DEMO NOTE: if a deployment URL changes, update it here.
 const PROJECT_FRONTEND_URL = "https://webdev-client-git-project-my-vercel10.vercel.app";
-const PROJECT_BACKEND_URL = "RENDER_URL_AFTER_DEPLOY";
+const PROJECT_BACKEND_URL = "https://webdev-server-project-q69b.onrender.com";
 
 // The landing page itself: a list of links, nothing interactive.
 export default function Labs() {
