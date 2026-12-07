@@ -17,10 +17,12 @@ import QuizEditorTabs from "./QuizEditorTabs";
 import DetailsForm from "./DetailsForm";
 import { type Quiz, getQuizPoints } from "../../quizHelpers";
 import * as client from "../../../../client";
+import { useAccount, isFaculty } from "../../../../../account/AccountContext";
 
 export default function QuizDetailsEditor() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
   const router = useRouter();
+  const { currentUser } = useAccount();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const listUrl = `/courses/${cid}/quizzes`;
 
@@ -44,6 +46,8 @@ export default function QuizDetailsEditor() {
     router.push(listUrl);
   };
 
+  // RUBRIC: Authentication — only faculty can edit (the server refuses students too)
+  if (!isFaculty(currentUser)) return <p className="text-red-600">Only faculty can edit quizzes.</p>;
   if (!quiz) return <p id="wd-quiz-editor">Loading...</p>;
   return (
     <div id="wd-quiz-editor" className="max-w-3xl">

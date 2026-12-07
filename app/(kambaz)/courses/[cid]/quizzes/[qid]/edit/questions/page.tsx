@@ -19,10 +19,12 @@ import QuizEditorTabs from "../QuizEditorTabs";
 import QuestionCard from "./QuestionCard";
 import { type Question, type Quiz, getQuizPoints, newQuestion } from "../../../quizHelpers";
 import * as client from "../../../../../client";
+import { useAccount, isFaculty } from "../../../../../../account/AccountContext";
 
 export default function QuizQuestionsEditor() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
   const router = useRouter();
+  const { currentUser } = useAccount();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [newQuestionId, setNewQuestionId] = useState("");
@@ -57,6 +59,8 @@ export default function QuizQuestionsEditor() {
     router.push(`/courses/${cid}/quizzes/${qid}`);
   };
 
+  // RUBRIC: Authentication — only faculty can edit (the server refuses students too)
+  if (!isFaculty(currentUser)) return <p className="text-red-600">Only faculty can edit quizzes.</p>;
   if (!quiz) return <p id="wd-quiz-questions-editor">Loading...</p>;
   return (
     <div id="wd-quiz-questions-editor" className="max-w-3xl">

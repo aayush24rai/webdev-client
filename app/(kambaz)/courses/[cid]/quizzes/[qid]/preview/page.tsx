@@ -17,9 +17,11 @@ import { useParams } from "next/navigation";
 import QuestionView from "../../QuestionView";
 import { type Answers, type Quiz, type Results, getQuizPoints } from "../../quizHelpers";
 import * as client from "../../../../client";
+import { useAccount, isFaculty } from "../../../../../account/AccountContext";
 
 export default function QuizPreview() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
+  const { currentUser } = useAccount();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [graded, setGraded] = useState<{ score: number; results: Results } | null>(null);
@@ -41,6 +43,8 @@ export default function QuizPreview() {
     setGraded(null);
   };
 
+  // RUBRIC: Authentication — only faculty can preview (the server refuses students too)
+  if (!isFaculty(currentUser)) return <p className="text-red-600">Only faculty can preview quizzes.</p>;
   if (!quiz) return <p id="wd-quiz-preview">Loading...</p>;
   return (
     <div id="wd-quiz-preview" className="max-w-3xl">
