@@ -14,7 +14,8 @@ import * as client from "../../../client";
 // Props: the course id (for links) and the quiz (already without its answer key).
 export default function StudentQuizStart({ cid, quiz }: { cid: string; quiz: Quiz }) {
   const [attempt, setAttempt] = useState<Attempt | null>(null); // my last attempt, if any
-  const [attemptsLeft, setAttemptsLeft] = useState(0);
+  // null until the server answers, so we never flash "0 attempts left" while loading.
+  const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
 
   // Loads my last attempt and how many attempts I have left (the server decides the limit).
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function StudentQuizStart({ cid, quiz }: { cid: string; quiz: Qui
   const availability = getAvailability(quiz);
   // Start is offered only while the quiz is open and attempts remain.
   // RUBRIC: Persist Answers — once attempts are used up, the student cannot retake the quiz
-  const canStart = availability === "Available" && attemptsLeft > 0;
+  const canStart = availability === "Available" && attemptsLeft !== null && attemptsLeft > 0;
   return (
     <div>
       <HtmlView html={quiz.description} className="mb-4" />
@@ -39,7 +40,7 @@ export default function StudentQuizStart({ cid, quiz }: { cid: string; quiz: Qui
         <li><b>Points:</b> {getQuizPoints(quiz)}</li>
         <li><b>Questions:</b> {quiz.questions.length}</li>
         <li><b>Time Limit:</b> {quiz.timeLimit} Minutes</li>
-        <li id="wd-attempts-left"><b>Attempts left:</b> {attemptsLeft}</li>
+        {attemptsLeft !== null && <li id="wd-attempts-left"><b>Attempts left:</b> {attemptsLeft}</li>}
         {attempt && (
           <li id="wd-last-score"><b>Last score:</b> {attempt.score} / {getQuizPoints(quiz)}</li>
         )}
