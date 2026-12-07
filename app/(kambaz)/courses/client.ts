@@ -4,7 +4,7 @@
 // DATA FLOW: React screen -> THIS FILE -> Express route -> DAO -> model -> MongoDB
 // Each function returns response.data, i.e. the JSON the server sent back.
 import axios from "axios";
-import type { Answers } from "./[cid]/quizzes/quizHelpers";
+import type { Answers, Quiz } from "./[cid]/quizzes/quizHelpers";
 
 // Calls that depend on who is signed in use axiosWithCredentials so the session cookie is sent.
 // Every create / update / delete uses it, because the server only lets FACULTY change content.
@@ -118,7 +118,7 @@ export const findQuizById = async (quizId: string) => {
   return data;
 };
 // Saves every field of the quiz, questions included. Returns the saved quiz.
-export const updateQuiz = async (quiz: { _id: string }) => {
+export const updateQuiz = async (quiz: Quiz) => {
   const { data } = await axiosWithCredentials.put(`${QUIZZES_API}/${quiz._id}`, quiz);
   return data;
 };
