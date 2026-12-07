@@ -8,6 +8,7 @@ import { useState } from "react";
 import HtmlEditor from "../../../HtmlEditor";
 import ChoicesEditor from "./ChoicesEditor";
 import PossibleAnswersEditor from "./PossibleAnswersEditor";
+import TrueFalseEditor from "./TrueFalseEditor";
 import { type Question, type QuestionType, QUESTION_TYPE_LABELS } from "../../../quizHelpers";
 
 const inputClass = "rounded border border-neutral-300 px-3 py-2";
@@ -40,7 +41,7 @@ export default function QuestionEditor({
         <label className="flex items-center gap-1">
           pts:
           <input className={`wd-question-points ${inputClass} w-20`} type="number" min={0} value={draft.points}
-            onChange={(e) => setDraft({ ...draft, points: Number(e.target.value) })} />
+            onChange={(e) => setDraft({ ...draft, points: Math.max(0, Number(e.target.value)) })} /> {/* never negative */}
         </label>
       </div>
       <p className="mb-1 text-sm text-neutral-600">Enter your question text, then the answers below.</p>
@@ -51,20 +52,9 @@ export default function QuestionEditor({
         <ChoicesEditor questionId={draft._id} choices={draft.choices}
           onChange={(choices) => setDraft({ ...draft, choices })} />
       )}
-      {/* RUBRIC: Questions Editor — True/false: choose the correct answer */}
       {draft.type === "TRUE_FALSE" && (
-        <div className="space-y-1">
-          <label className="flex items-center gap-2">
-            <input type="radio" name={`tf-${draft._id}`} checked={draft.correctAnswer === true}
-              onChange={() => setDraft({ ...draft, correctAnswer: true })} />
-            True
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="radio" name={`tf-${draft._id}`} checked={draft.correctAnswer === false}
-              onChange={() => setDraft({ ...draft, correctAnswer: false })} />
-            False
-          </label>
-        </div>
+        <TrueFalseEditor questionId={draft._id} correctAnswer={draft.correctAnswer}
+          onChange={(correctAnswer) => setDraft({ ...draft, correctAnswer })} />
       )}
       {draft.type === "FILL_IN_BLANK" && (
         <PossibleAnswersEditor answers={draft.possibleAnswers ?? []}
