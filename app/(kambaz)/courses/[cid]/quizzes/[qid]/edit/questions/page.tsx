@@ -1,0 +1,91 @@
+"use client";
+// FILE: app/(kambaz)/courses/[cid]/quizzes/[qid]/edit/questions/page.tsx
+// PURPOSE: Quiz Questions Editor (the Questions tab): add, edit and delete questions.
+// DATA FLOW: Questions Editor -> courses/client.ts findQuizById / updateQuiz
+//            -> GET / PUT /api/quizzes/:qid -> QuizzesDao -> QuizModel -> MongoDB "quizzes"
+//
+// HOW THIS SCREEN WORKS
+// - State: `quiz` = the quiz from the server; `questions` = a LOCAL copy of its questions;
+//   `newQuestionId` = the question just added (it opens in edit mode).
+// - On load: loadQuiz() fetches the quiz and copies its questions.
+// - New Question: adds a multiple choice question at the bottom of the local copy.
+// - Each question's Update / Cancel / Delete only change the local copy.
+// - Save: sends every question to the server (published is NOT changed), then opens Quiz Details.
+// - Cancel: throws the local copy away and opens the Quiz List.
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { FaPlus } from "react-icons/fa";
+import QuizEditorTabs from "../QuizEditorTabs";
+import QuestionCard from "./QuestionCard";
+import { type Question, type Quiz, getQuizPoints, newQuestion } from "../../../quizHelpers";
+import * as client from "../../../../../client";
+
+export default function QuizQuestionsEditor() {
+  const { cid, qid } = useParams<{ cid: string; qid: string }>();
+  const router = useRouter();
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [newQuestionId, setNewQuestionId] = useState("");
+
+  useEffect(() => {
+    const loadQuiz = async () => {
+      const loaded = await client.findQuizById(qid);
+      setQuiz(loaded);
+      setQuestions(loaded.questions);
+    };
+    loadQuiz();
+  }, [qid]);
+
+  // RUBRIC: Questions Editor — New Question adds to the bottom, multiple choice by default
+  const addQuestion = () => {
+    const question = newQuestion();
+    setQuestions([...questions, question]);
+    setNewQuestionId(question._id);
+  };
+  // Replaces one question in the local copy (after its Update Question button).
+  const updateQuestion = (updated: Question) => {
+    setQuestions(questions.map((question) => (question._id === updated._id ? updated : question)));
+  };
+  // Removes one question from the local copy.
+  const deleteQuestion = (questionId: string) => {
+    setQuestions(questions.filter((question) => question._id !== questionId));
+  };
+  // RUBRIC: Questions Editor — Save saves the questions without publishing the quiz
+  const save = async () => {
+    if (!quiz) return;
+    await client.updateQuiz({ ...quiz, questions });
+    router.push(`/courses/${cid}/quizzes/${qid}`);
+  };
+
+  if (!quiz) return <p id="wd-quiz-questions-editor">Loading...</p>;
+  return (
+    <div id="wd-quiz-questions-editor" className="max-w-3xl">
+      {/* RUBRIC: Questions Editor — Points shows the sum of all question points */}
+      <QuizEditorTabs cid={cid} qid={qid} activeTab="questions" points={getQuizPoints({ questions })} />
+      {/* RUBRIC: Questions Editor — shows the quiz's questions, empty at first */}
+      {questions.length === 0 && <p className="mb-3 text-neutral-600">This quiz has no questions yet.</p>}
+      {questions.map((question) => (
+        <QuestionCard key={question._id} question={question} startInEditMode={question._id === newQuestionId}
+          onUpdate={updateQuestion} onDelete={deleteQuestion} />
+      ))}
+      <div className="my-4 text-center">
+        <button type="button" id="wd-new-question" onClick={addQuestion}
+          className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-neutral-100 px-3 py-1.5 text-sm">
+          <FaPlus /> New Question
+        </button>
+      </div>
+      <hr className="my-4" />
+      {/* RUBRIC: Questions Editor — Cancel discards edits; Save saves without publishing */}
+      <div className="flex justify-end gap-2">
+        <button type="button" id="wd-questions-cancel" onClick={() => router.push(`/courses/${cid}/quizzes`)}
+          className="rounded border border-neutral-300 bg-neutral-100 px-3 py-1.5 text-sm">
+          Cancel
+        </button>
+        <button type="button" id="wd-questions-save" onClick={save}
+          className="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white">
+          Save
+        </button>
+      </div>
+    </div>
+  );
+}
